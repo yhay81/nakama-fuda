@@ -138,9 +138,25 @@ const reportListing = (
 
 beforeEach(async () => {
   miniflare = new Miniflare({
-    d1Databases: { DB: "nakama-fuda-test" },
-    modules: true,
-    script: "export default { fetch() { return new Response('test') } }",
+    workers: [
+      {
+        config: {
+          name: "nakama-fuda-test",
+          compatibilityDate: "2026-07-27",
+          manifest: {
+            mainModule: "index.mjs",
+            modulesRoot: process.cwd(),
+            modules: {
+              "index.mjs": {
+                type: "esm",
+                contents: "export default { fetch() { return new Response('test') } }",
+              },
+            },
+          },
+          env: { DB: { type: "d1", id: "nakama-fuda-test" } },
+        },
+      },
+    ],
   });
   const database = await miniflare.getD1Database("DB");
   const migration = await readFile(migrationPath, "utf8");
